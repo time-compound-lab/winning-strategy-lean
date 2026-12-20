@@ -1,6 +1,6 @@
 import Mathlib
 
--- 本文に載せた短いコード（長いほうは付録D）
+-- 本文に載せた短いコード（長いほうは GitHub のコード編 code-hen）
 
 namespace Honbun1
 
