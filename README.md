@@ -22,7 +22,7 @@ lake build
 
 ## フォルダ
 
-`Hissho/Ch01.lean` は第1章、`Hissho/Ch13.lean` は第13章のように、本の章ごとに 1 つのファイルです（`Ch00.lean` は「はじめに」）。本に載せたコードを、本と同じ順に並べてあります。`Ch13.lean` は `Ch12.lean` の続きです。`lake build` が通れば、全章のコードが Lean に受け入れられたということです。1 章だけなら `lake build Hissho.Ch05` のように打ちます。
+`Hissho/Ch01.lean` は第1章、`Hissho/Ch13.lean` は第13章のように、本の章ごとに 1 つのファイルです（`Ch00.lean` は「はじめに」）。巻末の「コード編」に載せたコードを、本と同じ順に並べてあります。本文の短いコードは `Hissho/Honbun.lean` です。`Ch13.lean` は `Ch12.lean` の続きです。`lake build` が通れば、全章のコードが Lean に受け入れられたということです。1 章だけなら `lake build Hissho.Ch05` のように打ちます。
 
 ## 使ってよい範囲
 

@@ -1,0 +1,222 @@
+import Mathlib
+
+-- 本文に載せた短いコード（長いほうは付録D）
+
+namespace Honbun1
+
+-- 巣が二つ、鳩が三羽。同じ巣の二羽を見つける
+example (f : ℕ → ℕ) (h : ∀ i < 3, f i < 2) :
+    ∃ i j, i < j ∧ j < 3 ∧ f i = f j := by
+  have h0 := h 0 (by omega)
+  have h1 := h 1 (by omega)
+  have h2 := h 2 (by omega)
+  by_cases e : f 0 = f 1
+  · use 0, 1
+    omega
+  · by_cases e2 : f 1 = f 2
+    · use 1, 2
+      omega
+    · use 0, 2
+      omega
+
+end Honbun1
+
+namespace Honbun3
+
+-- 隣のマスへ移ると、黒と白が入れ替わる
+example (i j : ℕ) (h : (i + j) % 2 = 0) :
+    (i + (j + 1)) % 2 = 1 := by
+  omega
+
+-- 黒と白が 1 マスずつ組になるなら、同じ数
+example (black white pairs : ℕ)
+    (h1 : black = pairs) (h2 : white = pairs)
+    (h3 : black = 30) (h4 : white = 32) :
+    False := by
+  omega
+
+-- 自分で書く：答え
+example (i j : ℕ) (h : (i + j) % 2 = 0) :
+    (i + 1 + (j + 1)) % 2 = 0 := by
+  omega
+
+end Honbun3
+
+namespace Honbun4
+
+-- 一緒に裏返る二つを掛けると、変わらない
+example (s c : ℤ) : (-1 * s) * (-1 * c) = s * c := by
+  ring
+
+-- 一手で変わらないなら、何手でも変わらない
+theorem never_changes (value : ℕ → ℤ)
+    (h : ∀ k, value (k + 1) = value k) (n : ℕ) :
+    value n = value 0 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [h n, ih]
+
+-- 自分で書く：答え
+example (value : ℕ → ℤ)
+    (h : ∀ k, value (k + 1) = value k)
+    (h0 : value 0 = -1) : value 100 ≠ 1 := by
+  rw [never_changes value h 100]
+  omega
+
+end Honbun4
+
+namespace Honbun5
+
+-- 一歩進んでも、合計は偶数のまま
+example (a b c : ℕ) (h : (a + b) % 2 = 0) :
+    (a + (b + c) + c) % 2 = 0 := by
+  omega
+
+-- 四つの陸は、出発点と終点の二つに収まらない
+example : ¬ ∃ u v : Fin 4, ∀ x, x = u ∨ x = v := by
+  decide
+
+-- 自分で書く：答え
+example : ∃ u v : Fin 2, ∀ x, x = u ∨ x = v := by
+  decide
+
+end Honbun5
+
+namespace Honbun6
+
+-- n 枚の引っ越しの手数
+def steps : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => steps n + 1 + steps n
+
+#eval (List.range 8).map steps
+
+theorem steps_eq (n : ℕ) : steps n + 1 = 2 ^ n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [steps, pow_succ]
+    omega
+
+-- 自分で書く：答え
+example : steps 10 = 1023 := by
+  have h := steps_eq 10
+  omega
+
+end Honbun6
+
+namespace Honbun7
+
+-- 手番の人が必ず勝てる局面
+inductive Win {P : Type*} (move : P → P → Prop) :
+    P → Prop
+  | mk {p q : P} : move p q →
+      (∀ r, move q r → Win move r) → Win move p
+
+-- 石取り：1〜3 個取る
+def Take (n m : ℕ) : Prop := m < n ∧ n ≤ m + 3
+
+-- 石が 3 個なら、手番の人の勝ち
+theorem win_three : Win Take 3 := by
+  apply Win.mk (q := 0)
+  · unfold Take
+    omega
+  · intro r h
+    unfold Take at h
+    omega
+
+-- 自分で書く：答え
+theorem win_two : Win Take 2 := by
+  apply Win.mk (q := 0)
+  · unfold Take
+    omega
+  · intro r h
+    unfold Take at h
+    omega
+
+end Honbun7
+
+namespace Honbun8
+
+example : ¬ ∃ y : ℤ, ∀ x : ℤ, x < y := by
+  intro h
+  obtain ⟨y, hy⟩ := h
+  have := hy y
+  omega
+
+end Honbun8
+
+namespace Honbun9
+
+-- 全部の山の排他的論理和
+def nimSum : List ℕ → ℕ
+  | [] => 0
+  | a :: s => a ^^^ nimSum s
+
+-- 全体を 0 にする手を探す
+def best : ℕ → List ℕ → Option (List ℕ)
+  | _, [] => none
+  | x, a :: s =>
+    if a ^^^ x < a then some ((a ^^^ x) :: s)
+    else (best x s).map (a :: ·)
+
+-- 勝てないときは、最初の山から 1 個だけ取る
+def nudge : List ℕ → List ℕ
+  | [] => []
+  | 0 :: s => 0 :: nudge s
+  | (a + 1) :: s => a :: s
+
+def reply (s : List ℕ) : List ℕ :=
+  (best (nimSum s) s).getD (nudge s)
+
+#eval reply [1, 5, 7]
+
+-- 自分で書く：答え
+example : nimSum [3, 5, 6] = 0 := by
+  decide
+
+#eval reply [1, 3, 4]
+#eval reply [1, 2, 2]
+#eval reply [1, 0, 2]
+#eval reply [1, 0, 0]
+#eval reply [3, 5, 6]
+
+end Honbun9
+
+namespace Honbun10
+
+-- 勝つ手があるか、どの手も勝てないか
+example (good : ℕ → Prop) :
+    (∃ c, good c) ∨ (∀ c, ¬ good c) := by
+  by_cases h : ∃ c, good c
+  · left
+    exact h
+  · right
+    intro c hc
+    exact h ⟨c, hc⟩
+
+-- 自分で書く：答え
+example (good : ℕ → Prop) (h : good 3) :
+    ∃ c, good c := by
+  use 3
+
+end Honbun10
+
+namespace Honbun11
+
+-- 「変わる」：左だけ動けば、合わせた値は変わる
+example (a a' b : ℕ) (h : a' ^^^ b = a ^^^ b) :
+    a' = a := by
+  have h2 : a' ^^^ b ^^^ b = a ^^^ b ^^^ b := by
+    rw [h]
+  simpa [Nat.xor_assoc] using h2
+
+-- 佐伯のゲームの、六つの手のあとの値
+#eval [1 ^^^ 3, 0 ^^^ 3, 3 ^^^ 3,
+  2 ^^^ 2, 2 ^^^ 1, 2 ^^^ 0]
+
+-- 自分で書く：答え
+example : 6 ^^^ 3 ≠ 0 ∧ 3 ^^^ 3 = 0 := by
+  decide
+
+end Honbun11
