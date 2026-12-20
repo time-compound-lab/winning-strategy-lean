@@ -78,6 +78,7 @@ example : ¬ ∃ u v : Fin 4, ∀ x, x = u ∨ x = v := by
 
 -- 自分で書く：答え
 example : ∃ u v : Fin 2, ∀ x, x = u ∨ x = v := by
+  use 0, 1
   decide
 
 end Honbun5
@@ -99,7 +100,8 @@ theorem steps_eq (n : ℕ) : steps n + 1 = 2 ^ n := by
     omega
 
 -- 自分で書く：答え
-example : steps 10 = 1023 := by
+example : ∃ n, 1000 < steps n := by
+  use 10
   have h := steps_eq 10
   omega
 
@@ -172,7 +174,9 @@ def reply (s : List ℕ) : List ℕ :=
 #eval reply [1, 5, 7]
 
 -- 自分で書く：答え
-example : nimSum [3, 5, 6] = 0 := by
+example :
+    ∃ k, k < 7 ∧ nimSum [3, 5, k] = 0 := by
+  use 6
   decide
 
 #eval reply [1, 3, 4]
@@ -216,7 +220,8 @@ example (a a' b : ℕ) (h : a' ^^^ b = a ^^^ b) :
   2 ^^^ 2, 2 ^^^ 1, 2 ^^^ 0]
 
 -- 自分で書く：答え
-example : 6 ^^^ 3 ≠ 0 ∧ 3 ^^^ 3 = 0 := by
+example : ∃ k, k < 5 ∧ (7 % 4) ^^^ k = 0 := by
+  use 3
   decide
 
 end Honbun11
