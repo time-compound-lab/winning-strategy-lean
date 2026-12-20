@@ -34,7 +34,6 @@ def minusOne : Fuda := .mk [] [zero]
 def star : Fuda := .mk [zero] [zero]
 def half : Fuda := .mk [zero] [one]
 
-#eval judge [half, half, minusOne]
 
 -- 席を替える
 def swap : Fuda → Fuda
@@ -44,8 +43,6 @@ def swap : Fuda → Fuda
 def leq (x y : Fuda) : Bool :=
   !wins 20 false [y, swap x]
 
-#eval leq half one
-#eval leq one half
 
 def quarter : Fuda := .mk [zero] [half]
 def threeQ : Fuda := .mk [half] [one]
@@ -58,16 +55,7 @@ def numbers : List Fuda :=
 def lined (s : List Fuda) : Bool :=
   s.all fun x => s.all fun y => leq x y || leq y x
 
-#eval lined numbers
-#eval lined (star :: numbers)
-
--- 先生の三枚の札
-#eval judge [threeQ, half, swap one]
-
--- 左さんの一手ごとに、勝てるか
-#eval (after true [threeQ, half, swap one]).map
-  fun t => !wins 20 false t
-
-/- 使い方：すぐ下の [ ] に、並べたい札を書くと、誰が勝つかが、画面の返事の欄に出ます。
+/- 使い方：すぐ下の [ ] に、並べたい札を書くと、誰が勝つかが返ってきます。
+   返事は、画面の右（スマホでは下）の「All Messages」を押すと出ます。
    札の名前：zero one two half quarter threeQ star。席を替えた札は swap half のように。 -/
 #eval judge [half, half, swap one]
