@@ -2,6 +2,27 @@ import Mathlib
 
 namespace Ch04
 
+-- 小さい盤（2×2、2×3）を全部調べる
+def slide (w h : ℕ) (s : List ℕ) : List (List ℕ) :=
+  let n := w * h
+  let a := s.idxOf (n - 1)
+  (List.range n).filterMap fun b =>
+    if (a / w = b / w ∧ (a + 1 = b ∨ b + 1 = a)) ∨
+        a + w = b ∨ b + w = a
+    then some ((s.set a (s.getD b 0)).set b (n - 1))
+    else none
+
+def reach (w h : ℕ) : ℕ → List (List ℕ) →
+    Std.HashSet (List ℕ) → ℕ
+  | 0, _, seen => seen.size
+  | _ + 1, [], seen => seen.size
+  | k + 1, s :: rest, seen =>
+    let new := (slide w h s).filter (!seen.contains ·)
+    reach w h k (new ++ rest) (seen.insertMany new)
+
+#eval reach 2 2 1000 [List.range 4] {List.range 4}
+#eval reach 3 2 9999 [List.range 6] {List.range 6}
+
 open Equiv
 
 -- 盤：マス 0〜15 に、駒 0〜15 が載る。駒 15 が空き
@@ -72,25 +93,11 @@ theorem no_swap_14_15 :
   revert h1
   decide
 
--- 小さい盤（2×2、2×3）を全部調べる
-def slide (w h : ℕ) (s : List ℕ) : List (List ℕ) :=
-  let n := w * h
-  let a := s.idxOf (n - 1)
-  (List.range n).filterMap fun b =>
-    if (a / w = b / w ∧ (a + 1 = b ∨ b + 1 = a)) ∨
-        a + w = b ∨ b + w = a
-    then some ((s.set a (s.getD b 0)).set b (n - 1))
-    else none
-
-def reach (w h : ℕ) : ℕ → List (List ℕ) →
-    Std.HashSet (List ℕ) → ℕ
-  | 0, _, seen => seen.size
-  | _ + 1, [], seen => seen.size
-  | k + 1, s :: rest, seen =>
-    let new := (slide w h s).filter (!seen.contains ·)
-    reach w h k (new ++ rest) (seen.insertMany new)
-
-#eval reach 2 2 1000 [List.range 4] {List.range 4}
-#eval reach 3 2 9999 [List.range 6] {List.range 6}
+-- 自分で書く：答え
+theorem two_moves {s t u : Board}
+    (h1 : Move s t) (h2 : Move t u) :
+    inv u = inv s := by
+  rw [inv_move h2]
+  exact inv_move h1
 
 end Ch04

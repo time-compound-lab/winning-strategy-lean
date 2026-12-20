@@ -64,4 +64,9 @@ def mono (n s : ℕ) : Bool :=
 #eval ((List.range (2 ^ 15)).filter
   fun s => !mono 6 s).length
 
+-- 自分で書く：答え
+theorem two_same : ∀ f : Fin 3 → Bool,
+    ∃ a b, a ≠ b ∧ f a = f b := by
+  decide
+
 end Ch02

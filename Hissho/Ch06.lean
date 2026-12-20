@@ -172,4 +172,11 @@ theorem needed (n : ℕ) : ∀ (a b : Fin 3) (k : ℕ),
     rw [pow_succ]
     omega
 
+-- 自分で書く：答え
+theorem seven_disks (k : ℕ)
+    (h : Steps k (all 7 0) (all 7 2)) :
+    127 ≤ k := by
+  have h1 := needed 7 0 2 k (by decide) h
+  omega
+
 end Ch06

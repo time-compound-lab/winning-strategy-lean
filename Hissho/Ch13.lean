@@ -2,130 +2,6 @@ import Hissho.Ch12
 
 namespace Games
 
--- 数：左の手が、右の手より本当に小さい
-def IsNum : G → Prop
-  | ⟨_, _, l, r⟩ =>
-    (∀ i j, lf (l i) (r j)) ∧
-    (∀ i, IsNum (l i)) ∧ (∀ j, IsNum (r j))
-
-theorem num_iff {x : G} : IsNum x ↔
-    (∀ i j, lf (x.goL i) (x.goR j)) ∧
-    (∀ i, IsNum (x.goL i)) ∧
-    (∀ j, IsNum (x.goR j)) := by
-  cases x; rfl
-
-theorem num_zero : IsNum zero :=
-  ⟨nofun, nofun, nofun⟩
-
-theorem num_one : IsNum one :=
-  ⟨fun _ => nofun, fun _ => num_zero, nofun⟩
-
-theorem num_half : IsNum half := by
-  refine ⟨fun _ _ => ?_, fun _ => num_zero,
-    fun _ => num_one⟩
-  simp [lf, both, row, zero, one]
-
-theorem star_not_num : ¬ IsNum starG := by
-  intro h
-  exact nle_iff.2 (h.1 () ()) (le_self zero)
-
-theorem lf_goL (x : G) (i : x.L) : lf (x.goL i) x :=
-  (le_iff.1 (le_self x)).1 i
-
-theorem lf_goR (x : G) (j : x.R) : lf x (x.goR j) :=
-  (le_iff.1 (le_self x)).2 j
-
-theorem lf_of_le_lf {x y z : G} (h1 : le x y)
-    (h2 : lf y z) : lf x z := by
-  rw [← nle_iff] at h2 ⊢
-  exact fun h => h2 (le_chain h h1)
-
-theorem lf_of_lf_le {x y z : G} (h1 : lf x y)
-    (h2 : le y z) : lf x z := by
-  rw [← nle_iff] at h1 ⊢
-  exact fun h => h1 (le_chain h2 h)
-
--- 数どうしでは、両方が「より小さい」ことはない
-theorem lf_asymm (x : G) : ∀ y, IsNum x → IsNum y →
-    lf x y → ¬ lf y x := by
-  induction x with
-  | mk α β a b iha ihb =>
-    intro y
-    induction y with
-    | mk γ δ c d ihc ihd =>
-      intro hx hy h1 h2
-      rcases lf_iff.1 h1 with ⟨i, p⟩ | ⟨j, p⟩ <;>
-      rcases lf_iff.1 h2 with ⟨k, q⟩ | ⟨k, q⟩
-      · exact iha k _ (hx.2.1 k) (hy.2.1 i)
-          ((le_iff.1 p).1 k) ((le_iff.1 q).1 i)
-      · exact nle_iff.2 (hy.1 i k) (le_chain q p)
-      · exact nle_iff.2 (hx.1 k j) (le_chain p q)
-      · exact ihb j _ (hx.2.2 j) (hy.2.2 k)
-          ((le_iff.1 p).2 k) ((le_iff.1 q).2 j)
-
-theorem num_total {x y : G} (hx : IsNum x)
-    (hy : IsNum y) : le x y ∨ le y x := by
-  by_contra! h
-  exact lf_asymm x y hx hy
-    (nle_iff.1 h.2) (nle_iff.1 h.1)
-
-theorem le_of_lf {x y : G} (hx : IsNum x)
-    (hy : IsNum y) (h : lf x y) : le x y :=
-  nlf_iff.1 (lf_asymm x y hx hy h)
-
--- 無限に大きい数と、無限に小さい数
-def nat : ℕ → G
-  | 0 => zero
-  | n + 1 => ⟨Unit, Empty, fun _ => nat n, nofun⟩
-
-def omega : G := ⟨ℕ, Empty, nat, nofun⟩
-
-def tiny : ℕ → G
-  | 0 => one
-  | n + 1 =>
-    ⟨Unit, Unit, fun _ => zero, fun _ => tiny n⟩
-
-def eps : G := ⟨Unit, ℕ, fun _ => zero, tiny⟩
-
--- 左に 0、右に 3 を置くと、真ん中の 3/2 ではなく 1
-example : eqv ⟨Unit, Unit, fun _ => zero,
-    fun _ => nat 3⟩ one := by
-  constructor <;>
-    simp [le, both, row, zero, one, nat]
-
-theorem num_nat (n : ℕ) : IsNum (nat n) := by
-  induction n with
-  | zero => exact num_zero
-  | succ n ih =>
-    exact ⟨fun _ => nofun, fun _ => ih, nofun⟩
-
-theorem num_omega : IsNum omega :=
-  ⟨fun _ => nofun, num_nat, nofun⟩
-
-theorem nat_lt_omega (n : ℕ) :
-    le (nat n) omega ∧ ¬ le omega (nat n) :=
-  ⟨le_of_lf (num_nat n) num_omega (lf_goL omega n),
-    nle_iff.2 (lf_goL omega n)⟩
-
-theorem tiny_pos (n : ℕ) : lf zero (tiny n) := by
-  cases n with
-  | zero => exact lf_goL one ()
-  | succ n => exact lf_goL (tiny (n + 1)) ()
-
-theorem num_tiny (n : ℕ) : IsNum (tiny n) := by
-  induction n with
-  | zero => exact num_one
-  | succ n ih =>
-    exact ⟨fun _ _ => tiny_pos n,
-      fun _ => num_zero, fun _ => ih⟩
-
-theorem num_eps : IsNum eps :=
-  ⟨fun _ n => tiny_pos n, fun _ => num_zero, num_tiny⟩
-
-theorem eps_small (n : ℕ) :
-    lf zero eps ∧ lf eps (tiny n) :=
-  ⟨lf_goL eps (), lf_goR eps n⟩
-
 -- 足し算は、同じとみなしても壊れない
 theorem add_mono (x : G) : ∀ y z,
     (le x y → le (add x z) (add y z)) ∧
@@ -213,6 +89,151 @@ theorem add_assoc_eqv (x y z : G) :
           (le_chain (add_assoc_le z x y)
             (add_comm_le z (add x y)))))⟩
 
+-- 0 を足しても変わらない
+theorem zero_plus (x : G) : eqv (add zero x) x := by
+  induction x with
+  | mk α β a b iha ihb =>
+    constructor
+    · rw [plus_le]
+      exact ⟨nofun,
+        fun i => lf_iff.2 (.inl ⟨i, (iha i).1⟩),
+        fun j => plus_lf.2 (.inr (.inr
+          ⟨j, (ihb j).1⟩))⟩
+    · rw [le_plus]
+      exact ⟨fun i => lf_plus.2 (.inr (.inl
+          ⟨i, (iha i).2⟩)), nofun,
+        fun j => lf_iff.2 (.inr ⟨j, (ihb j).2⟩)⟩
+
+-- 差を打って比べる：x ≤ y は、y と −x を並べて、
+-- 左の人が後手でも勝てること
+theorem le_iff_play {x y : G} :
+    le x y ↔ le zero (add y (neg x)) := by
+  constructor
+  · intro h
+    exact le_chain (mimic x).2
+      ((add_mono x y (neg x)).1 h)
+  · intro h
+    have back : le (add (neg x) x) zero :=
+      le_chain (add_comm_le _ _) (mimic x).1
+    exact le_chain (zero_plus x).2
+      (le_chain ((add_mono _ _ x).1 h)
+        (le_chain (add_assoc_le y (neg x) x)
+          (le_chain (add_le_both (le_self y) back)
+            (le_chain (add_comm_le y zero)
+              (zero_plus y).1))))
+
+-- 席を替えると、大小が逆になる
+theorem neg_flip (x : G) : ∀ y,
+    (le x y → le (neg y) (neg x)) ∧
+    (lf x y → lf (neg y) (neg x)) := by
+  induction x with
+  | mk α β a b iha ihb =>
+    intro y
+    induction y with
+    | mk γ δ c d ihc ihd =>
+      constructor
+      · intro h
+        rw [le_iff]
+        exact
+          ⟨fun j => (ihd j).2 ((le_iff.1 h).2 j),
+          fun i => (iha i _).2 ((le_iff.1 h).1 i)⟩
+      · intro h
+        rcases lf_iff.1 h with ⟨i, p⟩ | ⟨j, p⟩
+        · exact lf_iff.2 (.inr ⟨i, (ihc i).1 p⟩)
+        · exact lf_iff.2 (.inl ⟨j, (ihb j _).1 p⟩)
+
+-- 数：左の手が、右の手より本当に小さい
+def IsNum : G → Prop
+  | ⟨_, _, l, r⟩ =>
+    (∀ i j, lf (l i) (r j)) ∧
+    (∀ i, IsNum (l i)) ∧ (∀ j, IsNum (r j))
+
+theorem num_iff {x : G} : IsNum x ↔
+    (∀ i j, lf (x.goL i) (x.goR j)) ∧
+    (∀ i, IsNum (x.goL i)) ∧
+    (∀ j, IsNum (x.goR j)) := by
+  cases x; rfl
+
+theorem num_zero : IsNum zero :=
+  ⟨nofun, nofun, nofun⟩
+
+theorem num_one : IsNum one :=
+  ⟨fun _ => nofun, fun _ => num_zero, nofun⟩
+
+theorem num_half : IsNum half := by
+  refine ⟨fun _ _ => ?_, fun _ => num_zero,
+    fun _ => num_one⟩
+  simp [lf, both, row, zero, one]
+
+theorem star_not_num : ¬ IsNum starG := by
+  intro h
+  exact nle_iff.2 (h.1 () ()) (le_self zero)
+
+-- 数のゲームは、先手の勝ちにならない
+theorem no_first_win {x : G} (hx : IsNum x) :
+    ¬ (lf zero x ∧ lf x zero) := by
+  rintro ⟨h1, h2⟩
+  rcases lf_iff.1 h1 with ⟨i, p⟩ | ⟨j, -⟩
+  · rcases lf_iff.1 h2 with ⟨j, -⟩ | ⟨j, q⟩
+    · exact j.elim
+    · exact nle_iff.2 ((num_iff.1 hx).1 i j)
+        (le_chain q p)
+  · exact j.elim
+
+-- 席を替えても、数は数
+theorem num_neg (x : G) :
+    IsNum x → IsNum (neg x) := by
+  induction x with
+  | mk α β a b iha ihb =>
+    intro hx
+    exact ⟨fun j i => (neg_flip _ _).2 (hx.1 i j),
+      fun j => ihb j (hx.2.2 j),
+      fun i => iha i (hx.2.1 i)⟩
+
+theorem lf_goL (x : G) (i : x.L) : lf (x.goL i) x :=
+  (le_iff.1 (le_self x)).1 i
+
+theorem lf_goR (x : G) (j : x.R) : lf x (x.goR j) :=
+  (le_iff.1 (le_self x)).2 j
+
+theorem lf_of_le_lf {x y z : G} (h1 : le x y)
+    (h2 : lf y z) : lf x z := by
+  rw [← nle_iff] at h2 ⊢
+  exact fun h => h2 (le_chain h h1)
+
+theorem lf_of_lf_le {x y z : G} (h1 : lf x y)
+    (h2 : le y z) : lf x z := by
+  rw [← nle_iff] at h1 ⊢
+  exact fun h => h1 (le_chain h2 h)
+
+-- 数どうしでは、両方が「より小さい」ことはない
+theorem lf_asymm (x : G) : ∀ y, IsNum x → IsNum y →
+    lf x y → ¬ lf y x := by
+  induction x with
+  | mk α β a b iha ihb =>
+    intro y
+    induction y with
+    | mk γ δ c d ihc ihd =>
+      intro hx hy h1 h2
+      rcases lf_iff.1 h1 with ⟨i, p⟩ | ⟨j, p⟩ <;>
+      rcases lf_iff.1 h2 with ⟨k, q⟩ | ⟨k, q⟩
+      · exact iha k _ (hx.2.1 k) (hy.2.1 i)
+          ((le_iff.1 p).1 k) ((le_iff.1 q).1 i)
+      · exact nle_iff.2 (hy.1 i k) (le_chain q p)
+      · exact nle_iff.2 (hx.1 k j) (le_chain p q)
+      · exact ihb j _ (hx.2.2 j) (hy.2.2 k)
+          ((le_iff.1 p).2 k) ((le_iff.1 q).2 j)
+
+theorem num_total {x y : G} (hx : IsNum x)
+    (hy : IsNum y) : le x y ∨ le y x := by
+  by_contra! h
+  exact lf_asymm x y hx hy
+    (nle_iff.1 h.2) (nle_iff.1 h.1)
+
+theorem le_of_lf {x y : G} (hx : IsNum x)
+    (hy : IsNum y) (h : lf x y) : le x y :=
+  nlf_iff.1 (lf_asymm x y hx hy h)
+
 -- 和が数であることを、手の形で言い直す
 theorem num_add_iff {x y : G} : IsNum (add x y) ↔
     ((∀ i j, lf (add (x.goL i) y)
@@ -281,20 +302,58 @@ theorem num_add (x : G) : ∀ y, IsNum x → IsNum y →
       · exact fun j => ihb j _ (hx.2.2 j) hy
       · exact fun j => ihd j hx (hy.2.2 j)
 
--- 0 を足しても変わらない
-theorem zero_plus (x : G) : eqv (add zero x) x := by
-  induction x with
-  | mk α β a b iha ihb =>
-    constructor
-    · rw [plus_le]
-      exact ⟨nofun,
-        fun i => lf_iff.2 (.inl ⟨i, (iha i).1⟩),
-        fun j => plus_lf.2 (.inr (.inr
-          ⟨j, (ihb j).1⟩))⟩
-    · rw [le_plus]
-      exact ⟨fun i => lf_plus.2 (.inr (.inl
-          ⟨i, (iha i).2⟩)), nofun,
-        fun j => lf_iff.2 (.inr ⟨j, (ihb j).2⟩)⟩
+-- 無限に大きい数と、無限に小さい数
+def nat : ℕ → G
+  | 0 => zero
+  | n + 1 => ⟨Unit, Empty, fun _ => nat n, nofun⟩
+
+def omega : G := ⟨ℕ, Empty, nat, nofun⟩
+
+def tiny : ℕ → G
+  | 0 => one
+  | n + 1 =>
+    ⟨Unit, Unit, fun _ => zero, fun _ => tiny n⟩
+
+def eps : G := ⟨Unit, ℕ, fun _ => zero, tiny⟩
+
+-- 左に 0、右に 3 を置くと、真ん中の 3/2 ではなく 1
+example : eqv ⟨Unit, Unit, fun _ => zero,
+    fun _ => nat 3⟩ one := by
+  constructor <;>
+    simp [le, both, row, zero, one, nat]
+
+theorem num_nat (n : ℕ) : IsNum (nat n) := by
+  induction n with
+  | zero => exact num_zero
+  | succ n ih =>
+    exact ⟨fun _ => nofun, fun _ => ih, nofun⟩
+
+theorem num_omega : IsNum omega :=
+  ⟨fun _ => nofun, num_nat, nofun⟩
+
+theorem nat_lt_omega (n : ℕ) :
+    le (nat n) omega ∧ ¬ le omega (nat n) :=
+  ⟨le_of_lf (num_nat n) num_omega (lf_goL omega n),
+    nle_iff.2 (lf_goL omega n)⟩
+
+theorem tiny_pos (n : ℕ) : lf zero (tiny n) := by
+  cases n with
+  | zero => exact lf_goL one ()
+  | succ n => exact lf_goL (tiny (n + 1)) ()
+
+theorem num_tiny (n : ℕ) : IsNum (tiny n) := by
+  induction n with
+  | zero => exact num_one
+  | succ n ih =>
+    exact ⟨fun _ _ => tiny_pos n,
+      fun _ => num_zero, fun _ => ih⟩
+
+theorem num_eps : IsNum eps :=
+  ⟨fun _ n => tiny_pos n, fun _ => num_zero, num_tiny⟩
+
+theorem eps_small (n : ℕ) :
+    lf zero eps ∧ lf eps (tiny n) :=
+  ⟨lf_goL eps (), lf_goR eps n⟩
 
 -- tiny (n + 1) は、tiny n の半分
 theorem tiny_add_tiny (n : ℕ) :
@@ -354,6 +413,7 @@ def noLe : No → No → Prop :=
         fun p => le_chain h.1 (le_chain p k.2)⟩)
 
 def noHalf : No := ⟦⟨half, num_half⟩⟧
+
 def noOne : No := ⟦⟨one, num_one⟩⟧
 
 theorem no_half_add : noAdd noHalf noHalf = noOne :=
@@ -377,6 +437,7 @@ theorem no_assoc (x y z : No) :
   induction y using Quotient.inductionOn
   induction z using Quotient.inductionOn
   exact Quotient.sound (add_assoc_eqv _ _ _)
+
 theorem no_comm (x y : No) :
     noAdd x y = noAdd y x := by
   induction x using Quotient.inductionOn

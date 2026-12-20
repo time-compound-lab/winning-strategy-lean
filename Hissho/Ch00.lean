@@ -12,9 +12,6 @@ example (h : ∃ n : ℕ, 10 < n) : ∃ m : ℕ, 9 < m := by
   use n
   omega
 
-example : ∀ a b : Fin 8, a + b = b + a := by
-  decide
-
 end Ch00
 
 namespace Ch00b

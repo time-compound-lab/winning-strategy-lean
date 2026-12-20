@@ -89,4 +89,10 @@ theorem answer_wins (ε : ℚ) (hε : 0 < ε) (n : ℕ)
   rw [div_lt_comm₀ (by positivity) hε]
   linarith
 
+-- 自分で書く：答え
+theorem smaller : ∀ x : ℤ, ∃ y : ℤ, y < x := by
+  intro x
+  use x - 1
+  omega
+
 end Ch08

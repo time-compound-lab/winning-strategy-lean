@@ -146,4 +146,11 @@ def bad : List Cell :=
 #eval (bad.countP black, bad.countP (!black ·))
 #eval count 6 bad
 
+-- 自分で書く：答え
+theorem two_steps {c d e : Cell}
+    (h1 : next c d) (h2 : next d e) :
+    black e = black c := by
+  rw [next_color h2, next_color h1]
+  simp
+
 end Ch03

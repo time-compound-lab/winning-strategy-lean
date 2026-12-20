@@ -89,4 +89,9 @@ theorem konigsberg (u v : Fin 4) (l : List (Fin 7))
 
 #check @SimpleGraph.Walk.IsEulerian.card_odd_degree
 
+-- 自分で書く：答え
+theorem five_ends :
+    used (List.finRange 7) 0 = 5 := by
+  decide
+
 end Ch05

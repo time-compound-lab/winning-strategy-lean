@@ -100,4 +100,8 @@ theorem win_right (n : ℕ) :
     win n = true ↔ Win Take n :=
   (win_mod n).trans (stones n).symm
 
+-- 自分で書く：答え
+theorem win_21 : Win Take 21 := by
+  exact win_other 21 (by decide)
+
 end Ch07

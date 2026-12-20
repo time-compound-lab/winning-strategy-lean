@@ -164,4 +164,9 @@ def firsts (m n : ℕ) : List (ℕ × ℕ) :=
 #eval firsts 3 4
 #eval firsts 3 5
 
+-- 自分で書く：答え
+-- 8×8 の板
+theorem win_8_8 : Win Chomp (bar 7 7) := by
+  exact first_player_wins 7 7 (by decide)
+
 end Ch10

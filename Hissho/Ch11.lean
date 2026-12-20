@@ -2,6 +2,21 @@ import Mathlib
 
 namespace Ch11
 
+-- 表で計算する
+def mex (l : List ℕ) : ℕ :=
+  ((List.range (l.length + 1)).find?
+    (!l.contains ·)).getD 0
+
+def grundy (ks : List ℕ) : ℕ → List ℕ
+  | 0 => []
+  | n + 1 =>
+    let t := grundy ks n
+    t ++ [mex ((ks.filter (· ≤ n)).map
+      fun k => t.getD (n - k) 0)]
+
+#eval grundy [1, 2, 3] 13
+#eval grundy [1, 3, 4] 15
+
 inductive Win {P : Type*} (move : P → P → Prop) :
     P → Prop
   | mk {p q : P} : move p q →
@@ -159,19 +174,11 @@ theorem same_as_pile {P : Type*}
     (side_grundy hg pile_grundy)
     (p, g p)).2 (Nat.xor_self _)
 
--- 表で計算する
-def mex (l : List ℕ) : ℕ :=
-  ((List.range (l.length + 1)).find?
-    (!l.contains ·)).getD 0
-
-def grundy (ks : List ℕ) : ℕ → List ℕ
-  | 0 => []
-  | n + 1 =>
-    let t := grundy ks n
-    t ++ [mex ((ks.filter (· ≤ n)).map
-      fun k => t.getD (n - k) 0)]
-
-#eval grundy [1, 2, 3] 13
-#eval grundy [1, 3, 4] 15
+-- 自分で書く：答え
+theorem saeki_seven :
+    Lose (Side Take Pile) (7, 3) :=
+  (grundy_win (side_ends take_ends pile_ends)
+    (side_grundy take_grundy pile_grundy)
+    (7, 3)).2 (by decide)
 
 end Ch11

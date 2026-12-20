@@ -247,4 +247,8 @@ def main : IO Unit := game [3, 5, 7]
 
 #check @Nat.lt_xor_cases
 
+-- 自分で書く：答え
+theorem win_234 : Win Nim [2, 3, 4] := by
+  exact nim_win _ (by decide)
+
 end Ch09

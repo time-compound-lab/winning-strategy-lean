@@ -10,6 +10,22 @@ example : ¬ ∀ f : Fin 2 → Fin 2,
     ∃ i j, i ≠ j ∧ f i = f j := by
   decide
 
+-- 巣が一つ、鳩が二羽
+example (f : ℕ → ℕ) (h : ∀ i < 2, f i < 1) :
+    f 0 = f 1 := by
+  have h0 := h 0 (by omega)
+  have h1 := h 1 (by omega)
+  omega
+
+-- 自分で書く：答え
+-- 巣が二つ、鳩が三羽
+example (f : ℕ → ℕ) (h : ∀ i < 3, f i < 2) :
+    f 0 = f 1 ∨ f 1 = f 2 ∨ f 0 = f 2 := by
+  have h0 := h 0 (by omega)
+  have h1 := h 1 (by omega)
+  have h2 : f 2 < 2 := h 2 (by omega)
+  omega
+
 theorem pigeon (n : ℕ) : ∀ f : ℕ → ℕ,
     (∀ i < n + 1, f i < n) →
     ∃ i j, i < j ∧ j < n + 1 ∧ f i = f j := by
