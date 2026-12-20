@@ -88,6 +88,37 @@ theorem grundy_win {P : Type*}
       rw [← h0]
       exact hg.ne p q hm
 
+-- 二つとも終わるなら、並べても終わる
+theorem side_ends {P Q : Type*}
+    {m : P → P → Prop} {n : Q → Q → Prop}
+    (hm : WellFounded (fun q p => m p q))
+    (hn : WellFounded (fun q p => n p q)) :
+    WellFounded (fun y x => Side m n x y) := by
+  constructor
+  rintro ⟨p, q⟩
+  induction p using hm.induction generalizing q with
+  | _ p ihp =>
+    induction q using hn.induction with
+    | _ q ihq =>
+      constructor
+      rintro _ (⟨h⟩ | ⟨h⟩)
+      · exact ihp _ h q
+      · exact ihq _ h
+
+theorem pile_ends :
+    WellFounded (fun m n => Pile n m) :=
+  wellFounded_lt
+
+theorem take_ends :
+    WellFounded (fun m n => Take n m) :=
+  Subrelation.wf (fun h => h.1) pile_ends
+
+-- 左に 6 個、右に 3 個。先手の勝ち
+theorem saeki : Win (Side Take Pile) (6, 3) :=
+  (grundy_win (side_ends take_ends pile_ends)
+    (side_grundy take_grundy pile_grundy)
+    (6, 3)).1 (by decide)
+
 -- どんなゲームにも、グランディ数がある
 theorem exists_grundy {P : Type*}
     {move : P → P → Prop}
@@ -121,11 +152,11 @@ theorem exists_grundy {P : Type*}
 -- どんなゲームも、ニムの一山と同じ
 theorem same_as_pile {P : Type*}
     {move : P → P → Prop} {g : P → ℕ}
-    (wf : WellFounded
-      (fun y x => Side move Pile x y))
+    (wf : WellFounded (fun q p => move p q))
     (hg : IsGrundy move g) (p : P) :
     Lose (Side move Pile) (p, g p) :=
-  (grundy_win wf (side_grundy hg pile_grundy)
+  (grundy_win (side_ends wf pile_ends)
+    (side_grundy hg pile_grundy)
     (p, g p)).2 (Nat.xor_self _)
 
 -- 表で計算する

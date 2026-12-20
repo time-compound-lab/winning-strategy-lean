@@ -177,6 +177,42 @@ theorem add_le_both {x x' y y' : G} (h : le x x')
       (le_chain ((add_mono y y' x').1 k)
         (add_comm_le y' x')))
 
+-- 三つを足すとき、どこから足しても同じ
+theorem add_assoc_le (x : G) : ∀ y z,
+    le (add (add x y) z) (add x (add y z)) := by
+  induction x with
+  | mk α β a b iha ihb =>
+    intro y
+    induction y with
+    | mk γ δ c d ihc ihd =>
+      intro z
+      induction z with
+      | mk ζ η e f ihe ihf =>
+        rw [plus_le]
+        refine ⟨?_, fun i => ?_, ?_⟩
+        · rintro (i | i)
+          · exact lf_plus.2 (.inl ⟨i, iha i _ _⟩)
+          · exact lf_plus.2 (.inr (.inl
+              ⟨.inl i, ihc i _⟩))
+        · exact lf_plus.2 (.inr (.inl
+            ⟨.inr i, ihe i⟩))
+        · rintro (j | j | j)
+          · exact plus_lf.2 (.inr (.inl
+              ⟨.inl j, ihb j _ _⟩))
+          · exact plus_lf.2 (.inr (.inl
+              ⟨.inr j, ihd j _⟩))
+          · exact plus_lf.2 (.inr (.inr
+              ⟨j, ihf j⟩))
+
+theorem add_assoc_eqv (x y z : G) :
+    eqv (add (add x y) z) (add x (add y z)) :=
+  ⟨add_assoc_le x y z,
+    le_chain (add_comm_le x (add y z))
+      (le_chain (add_assoc_le y z x)
+        (le_chain (add_comm_le y (add z x))
+          (le_chain (add_assoc_le z x y)
+            (add_comm_le z (add x y)))))⟩
+
 -- 和が数であることを、手の形で言い直す
 theorem num_add_iff {x y : G} : IsNum (add x y) ↔
     ((∀ i j, lf (add (x.goL i) y)
@@ -334,5 +370,18 @@ theorem no_antisymm {x y : No} (h1 : noLe x y)
   induction x using Quotient.inductionOn
   induction y using Quotient.inductionOn
   exact Quotient.sound ⟨h1, h2⟩
+
+theorem no_assoc (x y z : No) :
+    noAdd (noAdd x y) z = noAdd x (noAdd y z) := by
+  induction x using Quotient.inductionOn
+  induction y using Quotient.inductionOn
+  induction z using Quotient.inductionOn
+  exact Quotient.sound (add_assoc_eqv _ _ _)
+theorem no_comm (x y : No) :
+    noAdd x y = noAdd y x := by
+  induction x using Quotient.inductionOn
+  induction y using Quotient.inductionOn
+  exact Quotient.sound
+    ⟨add_comm_le _ _, add_comm_le _ _⟩
 
 end Games

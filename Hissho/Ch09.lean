@@ -153,6 +153,34 @@ theorem play_finds {s : List ℕ}
     nim_reach s 0 (Nat.pos_of_ne_zero h)
   exact best_finds hm (by rw [e, Nat.xor_self])
 
+-- 相手の番。play に任せれば、最後まで負けない
+inductive Safe : List ℕ → Prop
+  | mk {s : List ℕ} :
+      (∀ t, Nim s t → ∃ u, play t = some u) →
+      (∀ t u, Nim s t → play t = some u → Safe u) →
+      Safe s
+
+theorem never_lose (k : ℕ) : ∀ s : List ℕ,
+    s.sum < k → nimSum s = 0 → Safe s := by
+  induction k with
+  | zero => intro s h; omega
+  | succ k ih =>
+    intro s hk h0
+    refine .mk (fun t ht => ?_) (fun t u ht hu => ?_)
+    · have hne := nim_ne ht
+      rw [h0] at hne
+      exact play_finds hne
+    · obtain ⟨hm, e⟩ := best_move hu
+      have h1 := nim_sum_lt ht
+      have h2 := nim_sum_lt hm
+      exact ih u (by omega) (by rw [e, Nat.xor_self])
+
+theorem play_safe {s t : List ℕ}
+    (h : play s = some t) : Safe t := by
+  obtain ⟨_, e⟩ := best_move h
+  exact never_lose (t.sum + 1) t (by omega)
+    (by rw [e, Nat.xor_self])
+
 #print axioms bouton
 #print axioms play
 
