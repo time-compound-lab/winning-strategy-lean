@@ -36,9 +36,10 @@ example (black white pairs : ℕ)
   omega
 
 -- 自分で書く：答え
-example (i j : ℕ) (h : (i + j) % 2 = 0) :
-    (i + 1 + (j + 1)) % 2 = 0 := by
-  omega
+example : ∃ i j : ℕ, (i = 0 ∨ i = 7) ∧
+    (j = 0 ∨ j = 7) ∧ (i + j) % 2 = 1 := by
+  use 0, 7
+  decide
 
 end Honbun3
 
