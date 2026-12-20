@@ -238,6 +238,12 @@ def goes : Bool → Fuda → List Fuda
   | true, .mk l _ => l
   | false, .mk _ r => r
 
+-- 札一枚の、いちばん長い手数（n 手まで数える）
+def hands : ℕ → Fuda → ℕ
+  | 0, _ => 0
+  | n + 1, .mk l r => (l ++ r).foldl
+      (fun m x => max m (hands n x + 1)) 0
+
 -- 並べた盤で、一手打った後の盤を全部
 def after (me : Bool) : List Fuda → List (List Fuda)
   | [] => []
@@ -251,7 +257,9 @@ def wins : ℕ → Bool → List Fuda → Bool
     (after me s).any fun t => !wins k (!me) t
 
 def judge (s : List Fuda) : String :=
-  match wins 20 true s, wins 20 false s with
+  if 20 < (s.map (hands 21)).sum then
+    "20 手を超えるので、答えられません"
+  else match wins 20 true s, wins 20 false s with
   | true, true => "先手の勝ち"
   | true, false => "いつも左さんの勝ち"
   | false, true => "いつも右さんの勝ち"
@@ -271,6 +279,13 @@ def half : Fuda := .mk [zero] [one]
 #eval judge [star, star]
 #eval judge [half]
 #eval judge [star]
+
+-- 20 手を超えたら、間違えずに断る（2026-12-21 読者レビュー）
+#eval judge [(List.range 10).foldl (fun g _ => Fuda.mk [g] []) zero,
+  (List.range 9).foldl (fun g _ => Fuda.mk [g] []) zero, minusOne]
+#eval judge [(List.range 11).foldl (fun g _ => Fuda.mk [g] []) zero,
+  (List.range 9).foldl (fun g _ => Fuda.mk [g] []) zero, minusOne]
+#eval judge [(List.range 30).foldl (fun g _ => Fuda.mk [g] []) zero]
 
 -- 席を替える
 def swap : Fuda → Fuda
