@@ -2,14 +2,6 @@ import Mathlib
 
 namespace Ch00
 
-def win : ℕ → Bool
-  | 0 => false
-  | 1 => !win 0
-  | 2 => !win 1 || !win 0
-  | n + 3 => !win (n + 2) || !win (n + 1) || !win n
-
-#eval (List.range 13).map win
-
 example : ∀ x : ℤ, ∃ y : ℤ, x < y := by
   intro x
   use x + 1
@@ -25,7 +17,6 @@ example : ∀ a b : Fin 8, a + b = b + a := by
 
 end Ch00
 
--- 空の画面に貼れるように、win をもう一度書く
 namespace Ch00b
 
 def win : ℕ → Bool
@@ -33,6 +24,8 @@ def win : ℕ → Bool
   | 1 => !win 0
   | 2 => !win 1 || !win 0
   | n + 3 => !win (n + 2) || !win (n + 1) || !win n
+
+#eval (List.range 13).map win
 
 -- n 個を渡した人の負けなら、あと 1〜3 個多いと勝ち
 theorem give (n : ℕ) (h : win n = false) :

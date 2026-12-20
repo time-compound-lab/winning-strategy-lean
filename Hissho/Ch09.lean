@@ -184,6 +184,67 @@ theorem play_safe {s t : List ℕ}
 #print axioms bouton
 #print axioms play
 
+-- 勝てない局面では、最初の空でない山から 1 個取る
+def nudge : List ℕ → List ℕ
+  | [] => []
+  | 0 :: s => 0 :: nudge s
+  | (a + 1) :: s => a :: s
+
+-- 必勝の手があれば打ち、なければ 1 個取る
+def reply (s : List ℕ) : List ℕ :=
+  (play s).getD (nudge s)
+
+theorem nudge_move {s : List ℕ} (h : 0 < s.sum) :
+    Nim s (nudge s) := by
+  induction s with
+  | nil => simp at h
+  | cons a s ih =>
+    cases a with
+    | zero => exact .tail (ih (by simpa using h))
+    | succ a => exact .head (by omega)
+
+-- 石が残っていれば、いつも規則どおりの手を返す
+theorem reply_move {s : List ℕ} (h : 0 < s.sum) :
+    Nim s (reply s) := by
+  unfold reply
+  cases e : play s with
+  | none => exact nudge_move h
+  | some t => exact (play_wins e).1
+
+-- 入力の「2 3」を、二つの数の列にする
+def read (line : String) : List ℕ :=
+  (line.trimAscii.toString.splitOn " ").filterMap
+    (·.toNat?)
+
+-- i 番目の山から k 個取る。打てない手なら none
+def take (s : List ℕ) :
+    List ℕ → Option (List ℕ)
+  | [i + 1, k] =>
+    let a := s.getD i 0
+    if 0 < k ∧ k ≤ a then some (s.set i (a - k))
+    else none
+  | _ => none
+
+-- 人が先手の一局
+partial def game (s : List ℕ) : IO Unit := do
+  IO.println s!"石の山 {s}。何番目から何個？"
+  let line ← (← IO.getStdin).getLine
+  if line.isEmpty then return
+  match take s (read line) with
+  | none =>
+    IO.println "打てない手です。例：2 3"
+    game s
+  | some t =>
+    if t.sum = 0 then
+      IO.println "あなたの勝ち"
+    else
+      let u := reply t
+      IO.println s!"あなた {t} → 私 {u}"
+      if u.sum = 0 then IO.println "私の勝ち"
+      else game u
+
+def main : IO Unit := game [3, 5, 7]
+
 #check @Nat.lt_xor_cases
 
 end Ch09

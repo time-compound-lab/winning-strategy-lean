@@ -76,4 +76,28 @@ def table (ks : List ℕ) : ℕ → List Bool
 #eval ((List.range 22).filter
   fun n => !(table [1, 3, 4] 22).getD n true)
 
+-- はじめにの win（同じもの）
+def win : ℕ → Bool
+  | 0 => false
+  | 1 => !win 0
+  | 2 => !win 1 || !win 0
+  | n + 3 => !win (n + 2) || !win (n + 1) || !win n
+
+theorem win_mod (n : ℕ) :
+    win n = true ↔ n % 4 ≠ 0 := by
+  induction n using win.induct with
+  | case1 => simp [win]
+  | case2 => simp [win]
+  | case3 => simp [win]
+  | case4 n h1 h2 h3 =>
+    rw [win]
+    simp only [Bool.or_eq_true, Bool.not_eq_true',
+      ← Bool.not_eq_true, h1, h2, h3]
+    omega
+
+-- win の true は、本当に「必ず勝てる」
+theorem win_right (n : ℕ) :
+    win n = true ↔ Win Take n :=
+  (win_mod n).trans (stones n).symm
+
 end Ch07

@@ -93,6 +93,51 @@ theorem first_player_wins (m n : ℕ)
 
 #print axioms first_player_wins
 
+-- 相手の番。σ のとおりに返せば、最後まで負けない
+inductive Follow {P : Type*} (move : P → P → Prop)
+    (σ : P → P) : P → Prop
+  | mk {q : P} :
+      (∀ r, move q r → move r (σ r)) →
+      (∀ r, move q r → Follow move σ (σ r)) →
+      Follow move σ q
+
+-- 勝ち局面には、必勝法という関数がある
+theorem has_strategy {P : Type*}
+    {move : P → P → Prop}
+    (wf : WellFounded (fun q p => move p q)) :
+    ∃ σ : P → P, ∀ p, Win move p →
+      move p (σ p) ∧ Follow move σ (σ p) := by
+  have pick : ∀ p, ∃ q, Win move p →
+      move p q ∧ Lose move q := by
+    intro p
+    by_cases h : Win move p
+    · obtain ⟨m, hl⟩ := h
+      exact ⟨_, fun _ => ⟨m, hl⟩⟩
+    · exact ⟨p, fun hw => absurd hw h⟩
+  choose σ hσ using pick
+  have key : ∀ p, (Lose move p → Follow move σ p) ∧
+      (Win move p → Follow move σ (σ p)) := by
+    intro p
+    induction p using wf.induction with
+    | _ p ih =>
+      constructor
+      · intro hl
+        exact .mk (fun r m => (hσ r (hl r m)).1)
+          (fun r m => (ih r m).2 (hl r m))
+      · intro hw
+        obtain ⟨m, hl⟩ := hσ p hw
+        exact (ih _ m).1 hl
+  exact ⟨σ, fun p hw => ⟨(hσ p hw).1, (key p).2 hw⟩⟩
+
+-- チョンプにも、必勝法という関数がある
+theorem chomp_strategy :
+    ∃ σ : Choco → Choco, ∀ m n, (m, n) ≠ (0, 0) →
+      Chomp (bar m n) (σ (bar m n)) ∧
+      Follow Chomp σ (σ (bar m n)) := by
+  obtain ⟨σ, h⟩ := has_strategy chomp_wf
+  exact ⟨σ, fun m n hn =>
+    h _ (first_player_wins m n hn)⟩
+
 -- しらみつぶしで、勝てる最初の一手を探す
 -- 盤は、各行に残っているマスの数の列
 def eat (s : List ℕ) (i j : ℕ) : List ℕ :=
