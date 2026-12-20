@@ -87,6 +87,12 @@ def tiny : ℕ → G
 
 def eps : G := ⟨Unit, ℕ, fun _ => zero, tiny⟩
 
+-- 左に 0、右に 3 を置くと、真ん中の 3/2 ではなく 1
+example : eqv ⟨Unit, Unit, fun _ => zero,
+    fun _ => nat 3⟩ one := by
+  constructor <;>
+    simp [le, both, row, zero, one, nat]
+
 theorem num_nat (n : ℕ) : IsNum (nat n) := by
   induction n with
   | zero => exact num_zero

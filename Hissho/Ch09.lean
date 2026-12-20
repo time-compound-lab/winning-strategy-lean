@@ -100,6 +100,62 @@ def play (s : List ℕ) : Option (List ℕ) :=
 #eval play [7, 11, 13]
 #eval play [1, 2, 3]
 
+-- 返した手は、規則どおりの手で、全体を x だけ変える
+theorem best_move {x : ℕ} {s : List ℕ} :
+    ∀ {t}, best x s = some t →
+      Nim s t ∧ nimSum t = nimSum s ^^^ x := by
+  induction s with
+  | nil => simp [best]
+  | cons a s ih =>
+    intro t h
+    unfold best at h
+    split_ifs at h with hlt
+    · cases h
+      refine ⟨.head hlt, ?_⟩
+      simp only [nimSum]
+      ac_rfl
+    · obtain ⟨u, hu, rfl⟩ :=
+        Option.map_eq_some_iff.1 h
+      refine ⟨.tail (ih hu).1, ?_⟩
+      simp only [nimSum, (ih hu).2]
+      ac_rfl
+
+theorem play_wins {s t : List ℕ}
+    (h : play s = some t) :
+    Nim s t ∧ Lose Nim t := by
+  obtain ⟨hm, e⟩ := best_move h
+  rw [Nat.xor_self] at e
+  exact ⟨hm, nim_lose t e⟩
+
+-- 手があるなら、best は見つける
+theorem best_finds {x : ℕ} {s t : List ℕ}
+    (h : Nim s t) (e : nimSum t = nimSum s ^^^ x) :
+    ∃ u, best x s = some u := by
+  induction h with
+  | @head a b s hab =>
+    have : b = a ^^^ x := by
+      simp only [nimSum] at e
+      rw [Nat.xor_right_comm] at e
+      exact Nat.xor_left_inj.1 e
+    simp [best, ← this, hab]
+  | @tail a s t _ ih =>
+    unfold best
+    split_ifs
+    · exact ⟨_, rfl⟩
+    · simp only [nimSum, Nat.xor_assoc] at e
+      obtain ⟨u, hu⟩ := ih (Nat.xor_right_inj.1 e)
+      exact ⟨a :: u, by simp [hu]⟩
+
+theorem play_finds {s : List ℕ}
+    (h : nimSum s ≠ 0) :
+    ∃ t, play s = some t := by
+  obtain ⟨t, hm, e⟩ :=
+    nim_reach s 0 (Nat.pos_of_ne_zero h)
+  exact best_finds hm (by rw [e, Nat.xor_self])
+
+#print axioms bouton
+#print axioms play
+
 #check @Nat.lt_xor_cases
 
 end Ch09
