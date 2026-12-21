@@ -129,13 +129,11 @@ theorem win_three : Win Take 3 := by
     omega
 
 -- 自分で書く：答え
-theorem win_two : Win Take 2 := by
-  apply Win.mk (q := 0)
-  · unfold Take
-    omega
-  · intro r h
-    unfold Take at h
-    omega
+-- q 個へ動けて、そこからは、どこへも動けない
+example : ∃ q, Take 2 q ∧ ∀ r < 3, ¬ Take q r := by
+  unfold Take
+  use 0
+  decide
 
 end Honbun7
 
@@ -296,40 +294,37 @@ def half : Ban := ishi "●○"
   (List.range 9).foldl (fun g _ => Ban.mk [g] []) zero, ishi "○"]
 #eval judge [(List.range 30).foldl (fun g _ => Ban.mk [g] []) zero]
 
--- 石を全部裏返す（席を替える）
-def swap : Ban → Ban
-  | .mk l r => .mk (r.map swap) (l.map swap)
+-- 黒は足し、白は引く
+def iro (c : Char) : ℚ := if c = '●' then 1 else -1
 
--- x が y 以下か：差を打ち、先に打つ右さんが勝てない
-def leq (x y : Ban) : Bool :=
-  !wins 20 false [y, swap x]
+-- 重さ w から始めて、列を端から読む
+def yomu : ℚ → List Char → ℚ
+  | _, [] => 0
+  | w, [c] => iro c * w
+  | w, c :: d :: s =>
+    let v := if w = 1 ∧ c = d then 1 else w / 2
+    iro c * w + yomu v (d :: s)
 
-#eval leq half one
-#eval leq one half
+def atai (s : String) : ℚ := yomu 1 s.toList
 
-#eval leq star zero
-#eval leq zero star
-#eval leq half half
+#eval atai "●○●"
+#eval atai "●●○○○"
 
-def quarter : Ban := ishi "●○○"
-def threeQ : Ban := ishi "●○●"
-def two : Ban := ishi "●●"
+-- 足し算だけで言い当てる
+def ateru (s : List String) : String :=
+  let t := (s.map atai).sum
+  if 0 < t then "いつも左さんの勝ち"
+  else if t < 0 then "いつも右さんの勝ち"
+  else "後手の勝ち"
 
-def numbers : List Ban :=
-  [zero, quarter, half, threeQ, one, two]
+#eval ateru ["●○●", "●○", "○"]
 
--- どの二つも、比べられるか
-def lined (s : List Ban) : Bool :=
-  s.all fun x => s.all fun y => leq x y || leq y x
+-- 三個までの列を二つ。全部の組で、打った答えと合うか
+def retsu : List String :=
+  ["●", "●●", "●●●", "●○", "●●○", "●○●", "●○○",
+   "○", "○○", "○○○", "○●", "○○●", "○●○", "○●●"]
 
-#eval lined numbers
-#eval lined (star :: numbers)
-
--- 先生の三列の石
-#eval judge [threeQ, half, swap one]
-
--- 左さんの一手ごとに、勝てるか
-#eval (after true [threeQ, half, swap one]).map
-  fun t => !wins 20 false t
+#eval retsu.all fun a => retsu.all fun b =>
+  ateru [a, b] == judge [ishi a, ishi b]
 
 end Honbun12

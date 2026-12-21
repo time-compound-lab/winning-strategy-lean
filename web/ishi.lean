@@ -49,25 +49,32 @@ def star : Ban := ishi "◎"
 def half : Ban := ishi "●○"
 
 
--- 石を全部裏返す（席を替える）
-def swap : Ban → Ban
-  | .mk l r => .mk (r.map swap) (l.map swap)
+-- 黒は足し、白は引く
+def iro (c : Char) : ℚ := if c = '●' then 1 else -1
 
--- x が y 以下か：差を打ち、先に打つ右さんが勝てない
-def leq (x y : Ban) : Bool :=
-  !wins 20 false [y, swap x]
+-- 重さ w から始めて、列を端から読む
+def yomu : ℚ → List Char → ℚ
+  | _, [] => 0
+  | w, [c] => iro c * w
+  | w, c :: d :: s =>
+    let v := if w = 1 ∧ c = d then 1 else w / 2
+    iro c * w + yomu v (d :: s)
+
+def atai (s : String) : ℚ := yomu 1 s.toList
 
 
-def quarter : Ban := ishi "●○○"
-def threeQ : Ban := ishi "●○●"
-def two : Ban := ishi "●●"
+-- 足し算だけで言い当てる
+def ateru (s : List String) : String :=
+  let t := (s.map atai).sum
+  if 0 < t then "いつも左さんの勝ち"
+  else if t < 0 then "いつも右さんの勝ち"
+  else "後手の勝ち"
 
-def numbers : List Ban :=
-  [zero, quarter, half, threeQ, one, two]
 
--- どの二つも、比べられるか
-def lined (s : List Ban) : Bool :=
-  s.all fun x => s.all fun y => leq x y || leq y x
+-- 三個までの列を二つ。全部の組で、打った答えと合うか
+def retsu : List String :=
+  ["●", "●●", "●●●", "●○", "●●○", "●○●", "●○○",
+   "○", "○○", "○○○", "○●", "○○●", "○●○", "○●●"]
 
 /- 使い方：すぐ下の [ ] に、並べたい石の列を書くと、誰が勝つかが返ってきます。
    返事は、画面の右（スマホでは下）の「All Messages」を押すと出ます。
