@@ -110,30 +110,27 @@ end Honbun6
 
 namespace Honbun7
 
--- 手番の人が必ず勝てる局面
-inductive Win {P : Type*} (move : P → P → Prop) :
-    P → Prop
-  | mk {p q : P} : move p q →
-      (∀ r, move q r → Win move r) → Win move p
-
--- 石取り：1〜3 個取る
-def Take (n m : ℕ) : Prop := m < n ∧ n ≤ m + 3
+-- Win n：石が n 個なら、手番の人が必ず勝てる
+inductive Win : ℕ → Prop
+  | mk {n : ℕ} (k : ℕ) :
+      1 ≤ k ∧ k ≤ 3 ∧ k ≤ n →
+      (∀ j, 1 ≤ j ∧ j ≤ 3 ∧ j ≤ n - k →
+        Win (n - k - j)) →
+      Win n
 
 -- 石が 3 個なら、手番の人の勝ち
-theorem win_three : Win Take 3 := by
-  apply Win.mk (q := 0)
-  · unfold Take
-    omega
-  · intro r h
-    unfold Take at h
+theorem win_three : Win 3 := by
+  apply Win.mk 3
+  · omega
+  · intro j hj
     omega
 
 -- 自分で書く：答え
--- q 個へ動けて、そこからは、どこへも動けない
-example : ∃ q, Take 2 q ∧ ∀ r < 3, ¬ Take q r := by
-  unfold Take
-  use 0
-  decide
+theorem win_two : Win 2 := by
+  apply Win.mk 2
+  · omega
+  · intro j hj
+    omega
 
 end Honbun7
 
@@ -148,6 +145,25 @@ example : ¬ ∃ y : ℤ, ∀ x : ℤ, x < y := by
 end Honbun8
 
 namespace Honbun9
+
+-- 全部の山の排他的論理和
+def nimSum : List ℕ → ℕ
+  | [] => 0
+  | a :: s => a ^^^ nimSum s
+
+#eval nimSum [3, 5, 7]
+#eval nimSum [2, 5, 7]
+
+-- 自分で書く：答え
+example :
+    ∃ k, k < 7 ∧ nimSum [3, 5, k] = 0 := by
+  use 6
+  decide
+
+end Honbun9
+
+-- 付録B：ニムと対戦する
+namespace Fuku9
 
 -- 全部の山の排他的論理和
 def nimSum : List ℕ → ℕ
@@ -172,19 +188,13 @@ def reply (s : List ℕ) : List ℕ :=
 
 #eval reply [1, 5, 7]
 
--- 自分で書く：答え
-example :
-    ∃ k, k < 7 ∧ nimSum [3, 5, k] = 0 := by
-  use 6
-  decide
-
 #eval reply [1, 3, 4]
 #eval reply [1, 2, 2]
 #eval reply [1, 0, 2]
 #eval reply [1, 0, 0]
 #eval reply [3, 5, 6]
 
-end Honbun9
+end Fuku9
 
 namespace Honbun10
 
