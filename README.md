@@ -22,7 +22,7 @@ lake build
 
 ## フォルダ
 
-**押すだけで遊べる画面**：[ニムの対戦](https://live.lean-lang.org/#url=https%3A%2F%2Fraw.githubusercontent.com%2Ftime-compound-lab%2Fwinning-strategy-lean%2Fmain%2Fweb%2Fnim.lean)・[並べた石の答え合わせ](https://live.lean-lang.org/#url=https%3A%2F%2Fraw.githubusercontent.com%2Ftime-compound-lab%2Fwinning-strategy-lean%2Fmain%2Fweb%2Fishi.lean)（書き換えるのは、いちばん下の `[ ]` だけ。返事が出るまで 1 分ほど待つことがあります）。**印刷用**：[チョンプの板](print/chomp.pdf)。`Hissho/Ch01.lean` は第1章、`Hissho/Ch11.lean` は第11章のように、第11章までは、本の章ごとに 1 つのファイルです（`Ch00.lean` は「はじめに」）。`code-hen` は「コード編」：本に載せなかった長い証明を、読み方の説明と一緒に、章ごとに並べたページです（[ここから読めます](code-hen/README.md)）。`Hissho/` の章ごとのファイルは、そのコードだけを同じ順に並べたものです。本文の短いコードは `Hissho/Honbun.lean` です。第13・14章の定理は `Ch14.lean` です。`Ch12.lean` と、その続きの `Ch13.lean` は、石の列に限らない、どんなゲームでも成り立つ形です。`lake build` が通れば、全章のコードが Lean に受け入れられたということです。1 章だけなら `lake build Hissho.Ch05` のように打ちます。
+**押すだけで遊べる画面**：[ニムの対戦](https://live.lean-lang.org/#url=https%3A%2F%2Fraw.githubusercontent.com%2Ftime-compound-lab%2Fwinning-strategy-lean%2Fmain%2Fweb%2Fnim.lean)・[並べた石の答え合わせ](https://live.lean-lang.org/#url=https%3A%2F%2Fraw.githubusercontent.com%2Ftime-compound-lab%2Fwinning-strategy-lean%2Fmain%2Fweb%2Fishi.lean)（書き換えるのは、いちばん下の `[ ]` だけ。返事が出るまで 1 分ほど待つことがあります）。**印刷用**：[チョンプの板](print/chomp.pdf)。`Hissho/Ch01.lean` は第1章、`Hissho/Ch11.lean` は第11章のように、第11章までは、本の章ごとに 1 つのファイルです（`Ch00.lean` は「はじめに」）。`code-hen` は「コード編」：本に載せなかった長い証明を、読み方の説明と一緒に、章ごとに並べたページです（[ここから読めます](code-hen/README.md)）。`Hissho/` の章ごとのファイルは、そのコードだけを同じ順に並べたものです。本の付録B の短いコードは `Hissho/Honbun.lean` です。第13・14章の定理は `Ch14.lean` です。`Ch12.lean` と、その続きの `Ch13.lean` は、石の列に限らない、どんなゲームでも成り立つ形です。`lake build` が通れば、全章のコードが Lean に受け入れられたということです。1 章だけなら `lake build Hissho.Ch05` のように打ちます。
 
 ## 使ってよい範囲
 
