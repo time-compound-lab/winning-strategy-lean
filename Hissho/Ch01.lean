@@ -6,10 +6,6 @@ example : ∀ f : Fin 3 → Fin 2,
     ∃ i j, i ≠ j ∧ f i = f j := by
   decide
 
-example : ¬ ∀ f : Fin 2 → Fin 2,
-    ∃ i j, i ≠ j ∧ f i = f j := by
-  decide
-
 -- 巣が一つ、鳩が二羽
 example (f : ℕ → ℕ) (h : ∀ i < 2, f i < 1) :
     f 0 = f 1 := by

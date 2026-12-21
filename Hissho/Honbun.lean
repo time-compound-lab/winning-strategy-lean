@@ -4,6 +4,9 @@ import Mathlib
 
 namespace Honbun1
 
+example : 1 + 1 = 2 := by
+  decide
+
 -- 巣が二つ、鳩が三羽。同じ巣の二羽を見つける
 example (f : ℕ → ℕ) (h : ∀ i < 3, f i < 2) :
     ∃ i j, i < j ∧ j < 3 ∧ f i = f j := by
@@ -237,11 +240,11 @@ end Honbun11
 
 namespace Honbun12
 
--- 盤：左さんの行き先と、右さんの行き先
+-- 盤：黒さんの行き先と、白さんの行き先
 inductive Ban
   | mk (left right : List Ban)
 
--- 盤一つの行き先（true が左さん、false が右さん）
+-- 盤一つの行き先（true が黒さん、false が白さん）
 def goes : Bool → Ban → List Ban
   | true, .mk l _ => l
   | false, .mk _ r => r
@@ -269,8 +272,8 @@ def judge (s : List Ban) : String :=
     "20 手を超えるので、答えられません"
   else match wins 20 true s, wins 20 false s with
   | true, true => "先手の勝ち"
-  | true, false => "いつも左さんの勝ち"
-  | false, true => "いつも右さんの勝ち"
+  | true, false => "いつも黒さんの勝ち"
+  | false, true => "いつも白さんの勝ち"
   | false, false => "後手の勝ち"
 
 -- 石の列を、端から一つずつ足して、盤にする
@@ -323,8 +326,8 @@ def atai (s : String) : ℚ := yomu 1 s.toList
 -- 足し算だけで言い当てる
 def ateru (s : List String) : String :=
   let t := (s.map atai).sum
-  if 0 < t then "いつも左さんの勝ち"
-  else if t < 0 then "いつも右さんの勝ち"
+  if 0 < t then "いつも黒さんの勝ち"
+  else if t < 0 then "いつも白さんの勝ち"
   else "後手の勝ち"
 
 #eval ateru ["●○●", "●○", "○"]

@@ -2,7 +2,7 @@ import Mathlib
 
 namespace Ishi
 
--- 石の列：true が黒（左さん）、false が白（右さん）
+-- 石の列：true が黒（黒さん）、false が白（白さん）
 abbrev Row := List Bool
 
 def sgn (c : Bool) : ℚ := if c then 1 else -1
@@ -142,7 +142,7 @@ theorem loss (c : Bool) (s : Row) : ∀ i, s[i]? = some c →
         have := tail_loss c s (1 / 2) (by norm_num) i hi'
         linarith
 
--- 先端の重さ u ちょうどだけ損をする手（色が変わった後の所）
+-- しっぽの重さ u ちょうどだけ損をする手（色が変わった後の所）
 theorem tail_tip (c : Bool) (s : Row) : ∀ w, s ≠ [] →
     (∃ i, s[i]? = some c ∧ sgn c * tail w s
       = sgn c * tail w (s.take i) + w / 2 ^ (s.length - 1)) ∨
@@ -206,7 +206,7 @@ theorem tail_int (s : Row) : ∀ k : ℕ, ∃ z : ℤ,
     rw [add_div, pow_add _ (k + 1), mul_div_mul_right _ _ (by positivity)]
     cases c <;> simp [sgn] <;> ring
 
--- どの列にも、先端の重さ 1/2^k ちょうどだけ損をする手がある
+-- どの列にも、しっぽの重さ 1/2^k ちょうどだけ損をする手がある
 -- （k = 0 は、一色だけの列。その色の人だけが打てる）
 theorem tip (s : Row) (hs : s ≠ []) : ∃ k : ℕ,
     (∃ z : ℤ, val s = z / 2 ^ k) ∧
@@ -424,8 +424,8 @@ theorem good_move (c : Bool) (b : Board)
     exact div_le_div_of_nonneg_right h4 hp.le
   linarith
 
--- 合計が 0 以上なら、左さん（c = true）は後手で必ず勝てる。
--- 0 以下なら、右さん（c = false）が後手で必ず勝てる
+-- 合計が 0 以上なら、黒さん（c = true）は後手で必ず勝てる。
+-- 0 以下なら、白さん（c = false）が後手で必ず勝てる
 theorem add_and_win (c : Bool) (b : Board)
     (h : 0 ≤ sgn c * total b) : Second c b := by
   induction hn : stones b using Nat.strong_induction_on
