@@ -229,34 +229,34 @@ end Honbun11
 
 namespace Honbun12
 
--- 札：左さんの行き先と、右さんの行き先
-inductive Fuda
-  | mk (left right : List Fuda)
+-- 盤：左さんの行き先と、右さんの行き先
+inductive Ban
+  | mk (left right : List Ban)
 
--- 札一枚の行き先（true が左さん、false が右さん）
-def goes : Bool → Fuda → List Fuda
+-- 盤一つの行き先（true が左さん、false が右さん）
+def goes : Bool → Ban → List Ban
   | true, .mk l _ => l
   | false, .mk _ r => r
 
--- 札一枚の、いちばん長い手数（n 手まで数える）
-def hands : ℕ → Fuda → ℕ
+-- 盤一つの、いちばん長い手数（n 手まで数える）
+def hands : ℕ → Ban → ℕ
   | 0, _ => 0
   | n + 1, .mk l r => (l ++ r).foldl
       (fun m x => max m (hands n x + 1)) 0
 
 -- 並べた盤で、一手打った後の盤を全部
-def after (me : Bool) : List Fuda → List (List Fuda)
+def after (me : Bool) : List Ban → List (List Ban)
   | [] => []
   | x :: s => (goes me x).map (· :: s) ++
       (after me s).map (x :: ·)
 
 -- 次に打つ人 me が勝てるか（k 手までに終わる盤）
-def wins : ℕ → Bool → List Fuda → Bool
+def wins : ℕ → Bool → List Ban → Bool
   | 0, _, _ => false
   | k + 1, me, s =>
     (after me s).any fun t => !wins k (!me) t
 
-def judge (s : List Fuda) : String :=
+def judge (s : List Ban) : String :=
   if 20 < (s.map (hands 21)).sum then
     "20 手を超えるので、答えられません"
   else match wins 20 true s, wins 20 false s with
@@ -265,34 +265,43 @@ def judge (s : List Fuda) : String :=
   | false, true => "いつも右さんの勝ち"
   | false, false => "後手の勝ち"
 
-def zero : Fuda := .mk [] []
-def one : Fuda := .mk [zero] []
-def minusOne : Fuda := .mk [] [zero]
-def star : Fuda := .mk [zero] [zero]
-def half : Fuda := .mk [zero] [one]
+-- 石の列を、端から一つずつ足して、盤にする
+def ishi (s : String) : Ban :=
+  s.toList.foldl (fun t c => match t, c with
+    | .mk l r, '●' => .mk (t :: l) r
+    | .mk l r, '○' => .mk l (t :: r)
+    | .mk l r, _ => .mk (t :: l) (t :: r)) (.mk [] [])
 
-#eval judge [half, half, minusOne]
+def zero : Ban := ishi ""
+def one : Ban := ishi "●"
+def star : Ban := ishi "◎"
+def half : Ban := ishi "●○"
+
+#eval judge [half, half, ishi "○"]
 
 -- 自分で書く：答え
-#eval judge [half, half, half, minusOne]
+#eval judge [half, half, half, ishi "○"]
 #eval judge [half, star]
 #eval judge [star, star]
 #eval judge [half]
 #eval judge [star]
 
 -- 20 手を超えたら、間違えずに断る（2026-12-21 読者レビュー）
-#eval judge [(List.range 10).foldl (fun g _ => Fuda.mk [g] []) zero,
-  (List.range 9).foldl (fun g _ => Fuda.mk [g] []) zero, minusOne]
-#eval judge [(List.range 11).foldl (fun g _ => Fuda.mk [g] []) zero,
-  (List.range 9).foldl (fun g _ => Fuda.mk [g] []) zero, minusOne]
-#eval judge [(List.range 30).foldl (fun g _ => Fuda.mk [g] []) zero]
+-- 石の列を使った残りの検算：石が 20 個を超えたら断る／15 章の一局
+#eval judge [ishi "●○●", ishi "●○○", ishi "○"]
+#eval judge [ishi "●●●●●●●●●●●", ishi "○○○○○○○○○○"]
+#eval judge [(List.range 10).foldl (fun g _ => Ban.mk [g] []) zero,
+  (List.range 9).foldl (fun g _ => Ban.mk [g] []) zero, ishi "○"]
+#eval judge [(List.range 11).foldl (fun g _ => Ban.mk [g] []) zero,
+  (List.range 9).foldl (fun g _ => Ban.mk [g] []) zero, ishi "○"]
+#eval judge [(List.range 30).foldl (fun g _ => Ban.mk [g] []) zero]
 
--- 席を替える
-def swap : Fuda → Fuda
+-- 石を全部裏返す（席を替える）
+def swap : Ban → Ban
   | .mk l r => .mk (r.map swap) (l.map swap)
 
 -- x が y 以下か：差を打ち、先に打つ右さんが勝てない
-def leq (x y : Fuda) : Bool :=
+def leq (x y : Ban) : Bool :=
   !wins 20 false [y, swap x]
 
 #eval leq half one
@@ -302,21 +311,21 @@ def leq (x y : Fuda) : Bool :=
 #eval leq zero star
 #eval leq half half
 
-def quarter : Fuda := .mk [zero] [half]
-def threeQ : Fuda := .mk [half] [one]
-def two : Fuda := .mk [one] []
+def quarter : Ban := ishi "●○○"
+def threeQ : Ban := ishi "●○●"
+def two : Ban := ishi "●●"
 
-def numbers : List Fuda :=
+def numbers : List Ban :=
   [zero, quarter, half, threeQ, one, two]
 
 -- どの二つも、比べられるか
-def lined (s : List Fuda) : Bool :=
+def lined (s : List Ban) : Bool :=
   s.all fun x => s.all fun y => leq x y || leq y x
 
 #eval lined numbers
 #eval lined (star :: numbers)
 
--- 先生の三枚の札
+-- 先生の三列の石
 #eval judge [threeQ, half, swap one]
 
 -- 左さんの一手ごとに、勝てるか

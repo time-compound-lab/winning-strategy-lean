@@ -9,7 +9,8 @@ def nimSum : List ℕ → ℕ
 def best : ℕ → List ℕ → Option (List ℕ)
   | _, [] => none
   | x, a :: s =>
-    if a ^^^ x < a then some ((a ^^^ x) :: s)
+    if a ^^^ x < a then            -- ★ 減らせる山か
+      some ((a ^^^ x) :: s)        -- ★ なら、その数に
     else (best x s).map (a :: ·)
 
 -- 勝てないときは、最初の山から 1 個だけ取る
